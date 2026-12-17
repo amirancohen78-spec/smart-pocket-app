@@ -78,6 +78,13 @@ export default function BudgetTab({
     maxSpendBudget > 0
       ? Math.min(100, Math.round((totalSpent / maxSpendBudget) * 100))
       : 0;
+  const categoryTotals = expenses.reduce<Record<string, number>>(
+    (acc, item) => {
+      acc[item.category] = (acc[item.category] || 0) + item.amount;
+      return acc;
+    },
+    {},
+  );
 
   return (
     <Stack spacing={3}>
@@ -122,6 +129,59 @@ export default function BudgetTab({
           >
             ייצוא לאקסל (CSV)
           </Button>
+          {Object.keys(categoryTotals).length > 0 && (
+            <Box
+              sx={{
+                mb: 3,
+                p: 2,
+                bgcolor: "#f8fafc",
+                borderRadius: 2,
+                border: "1px solid #e2e8f0",
+              }}
+            >
+              <Typography
+                variant="subtitle2"
+                sx={{ fontWeight: "bold", mb: 1.5 }}
+              >
+                התפלגות הוצאות לפי קטגוריה:
+              </Typography>
+              <Stack spacing={1}>
+                {Object.entries(categoryTotals).map(([cat, amount]) => {
+                  const percent =
+                    totalSpent > 0
+                      ? Math.round((amount / totalSpent) * 100)
+                      : 0;
+                  return (
+                    <Box key={cat}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          mb: 0.3,
+                        }}
+                      >
+                        <Typography
+                          variant="caption"
+                          sx={{ fontWeight: "bold" }}
+                        >
+                          {cat}
+                        </Typography>
+                        <Typography variant="caption">
+                          ₪{amount.toLocaleString()} ({percent}%)
+                        </Typography>
+                      </Box>
+                      <LinearProgress
+                        variant="determinate"
+                        value={percent}
+                        color="primary"
+                        sx={{ height: 6, borderRadius: 3 }}
+                      />
+                    </Box>
+                  );
+                })}
+              </Stack>
+            </Box>
+          )}
         </Typography>
         <Box sx={{ mb: 2.5 }}>
           <Box
